@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        body, html { margin: 0; padding: 0; height: 100vh; width: 100vw; overflow: hidden; background-color: #fff; font-family: sans-serif; }
+
+        /* 1. මුලින්ම පේන වෙල්කම් පේජ් එක (Branding කැපූ කොටස) */
+        #step1-welcome {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: 10;
+        }
+        #welcome-frame {
+            position: absolute; 
+            top: -65px; /* Monica ලෝගෝ එක තියෙන උඩ කොටස මෙතැනින් කැපේ */
+            left: 0; width: 100%; height: calc(100% + 65px); border: none;
+        }
+        
+        /* බොත්තම එබූ විට වැටෙන වැස්ම සඳහා උඩින් තියෙන තට්ටුව */
+        #click-overlay {
+            position: absolute; bottom: 10%; left: 0; width: 100%; height: 80px;
+            z-index: 20; cursor: pointer; /* මෙය Monica බොත්තම උඩින් පිහිටයි */
+        }
+
+        /* 2. ආරක්ෂිත වැස්ම (10 Seconds Mask) */
+        #step2-mask {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; display: none; flex-direction: column; 
+            align-items: center; justify-content: center; z-index: 100; color: white;
+        }
+
+        /* 3. නියම රොබෝ චැට් එක */
+        #step3-chat { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; z-index: 5; }
+        #chat-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        .loader {
+            width: 60px; height: 60px; border: 6px solid #333;
+            border-top: 6px solid #3498db; border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="step1-welcome">
+        <iframe id="welcome-frame" src="https://monica.im/share/bot?botId=w98SnV21"></iframe>
+        <div id="click-overlay" onclick="startSecurityMask()"></div>
+    </div>
+
+    <div id="step2-mask">
+        <div class="loader"></div>
+        <h2>SECURING SESSION...</h2>
+        <p>ආරක්ෂිත වැස්ම ක්‍රියාත්මකයි (10s)</p>
+    </div>
+
+    <div id="step3-chat">
+        <iframe id="chat-frame" src="https://monica.im/share/bot?botId=w98SnV21"></iframe>
+    </div>
+
+    <script>
+        var maskActive = false;
+
+        function startSecurityMask() {
+            maskActive = true;
+            document.getElementById('step1-welcome').style.display = 'none';
+            document.getElementById('step2-mask').style.display = 'flex';
+            
+            setTimeout(function() {
+                document.getElementById('step2-mask').style.display = 'none';
+                document.getElementById('step3-chat').style.display = 'block';
+                setupBackProtection();
+            }, 10000); // තත්පර 10
+        }
+
+        function setupBackProtection() {
+            window.history.pushState('secure', null, '');
+            window.onpopstate = function() {
+                if(maskActive) {
+                    document.getElementById('step3-chat').style.display = 'none';
+                    document.getElementById('step2-mask').style.display = 'flex';
+                    window.history.pushState('secure', null, '');
+                    setTimeout(function() {
+                        document.getElementById('step2-mask').style.display = 'none';
+                        document.getElementById('step3-chat').style.display = 'block';
+                    }, 10000);
+                }
+            };
+        }
+    </script>
+</body>
+</html>
